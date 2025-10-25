@@ -1,0 +1,17 @@
+[Unit]
+Description={{ service_name }} service
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Restart=always
+ExecStart=/usr/bin/docker run \
+    --name {{ service_name }} \
+    --rm \
+    -p {{ container_port }}:{{ container_port }} \
+    {{ docker_image }}:{{ docker_image_tag }}
+
+ExecStop=/usr/bin/docker stop {{ service_name }}
+
+[Install]
+WantedBy=multi-user.target

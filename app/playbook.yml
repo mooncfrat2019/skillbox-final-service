@@ -1,0 +1,36 @@
+---
+- name: Deploy templated Docker service
+  hosts: servers
+  become: yes
+
+  tasks:
+    - name: Ensure Docker installed
+      package:
+        name: docker.io
+        state: present
+
+    - name: Pull image for service
+      community.docker.docker_image:
+        name: "{{ docker_image }}"
+        tag: "{{ docker_image_tag }}"
+        source: pull
+
+    - name: Deploy systemd service unit
+      template:
+        src: myservice.service.j2
+        dest: "/etc/systemd/system/{{ service_name }}.service"
+        owner: root
+        group: root
+        mode: '0644'
+      register: unit_deployed
+
+    - name: Reload systemd daemon
+      systemd:
+        daemon_reload: yes
+      when: unit_deployed.changed
+
+    - name: Enable and restart service
+      systemd:
+        name: "{{ service_name }}"
+        enabled: yes
+        state: restarted
