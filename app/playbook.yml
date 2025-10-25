@@ -1,6 +1,6 @@
 ---
 - name: Deploy templated Docker service
-  hosts: servers
+  hosts: all
   become: yes
 
   tasks:
