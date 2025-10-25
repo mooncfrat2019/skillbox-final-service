@@ -4,11 +4,6 @@
   become: yes
 
   tasks:
-    - name: Ensure Docker installed
-      package:
-        name: docker.io
-        state: present
-
     - name: Pull image for service
       community.docker.docker_image:
         name: "{{ docker_image }}"
