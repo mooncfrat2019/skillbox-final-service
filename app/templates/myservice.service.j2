@@ -9,7 +9,7 @@ ExecStart=/usr/bin/docker run \
     --name {{ service_name }} \
     --rm \
     -p {{ container_port }}:{{ container_port }} \
-    {{ docker_image }}:{{ docker_image_tag }}
+    {{ docker_image_repo }}:{{ docker_image_tag }}
 
 ExecStop=/usr/bin/docker stop {{ service_name }}
 

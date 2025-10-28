@@ -1,0 +1,81 @@
+default:
+  tags:
+    - docker
+  image: ubuntu:latest
+
+stages:
+  - build
+  - test
+  - docker
+  - deploy
+
+variables:
+  IMAGE_NAME: "$REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+
+cache:
+  key: go
+  paths:
+    - .cache/go-build
+    - "$GOPATH/pkg/mod"
+
+# ------- BUILD -------
+build:
+  stage: build
+  image: golang:1.22
+  script:
+    - cd source
+    - go mod download
+    - go build -o app cmd/server/app.go
+  artifacts:
+    paths:
+      - source/app
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+# ------- TEST -------
+test:
+  stage: test
+  image: golang:1.22
+  script:
+    - cd source
+    - ./run-tests.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+# ------- DOCKER BUILD & PUSH -------
+docker-build:
+  stage: docker
+  image: docker:25
+  services:
+    - docker:25-dind
+  script:
+    - echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" --password-stdin
+    - docker build -t "$IMAGE_NAME" -f Dockerfile .
+    - docker tag "$IMAGE_NAME" "$REGISTRY_IMAGE:latest"
+    - docker push "$IMAGE_NAME"
+    - docker push "$REGISTRY_IMAGE:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+# ------- DEPLOY -------
+deploy:
+  stage: deploy
+  before_script:
+    - apt update && apt install -y ansible curl openssh-client
+  script:
+    - cd app
+    - ansible-playbook \
+      -b \
+      -u "$DEPLOY_USER" \
+      -i "inventory.yml" \
+      -e "docker_image=$IMAGE_NAME" \
+      -e "ansible_host_1=$DEPLOY_HOST" \
+      -e "ansible_user=$DEPLOY_USER"
+      playbook.yml
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "uat"'
+  environment:
+    name: test

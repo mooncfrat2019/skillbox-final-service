@@ -1,31 +1,60 @@
 ---
-- name: Deploy templated Docker service
+- name: Деплой контейнера Docker как сервис
   hosts: all
   become: yes
 
-  tasks:
-    - name: Pull image for service
-      community.docker.docker_image:
-        name: "{{ docker_image }}"
-        tag: "{{ docker_image_tag }}"
-        source: pull
+  vars:
+    docker_image_repo: "{{ docker_image.split(':')[0] }}"
+    docker_image_tag: "{{ docker_image.split(':')[-1] }}"
+    service_name: "{{ service_name | default('app_skillbox') }}"
+    container_port: "{{ container_port | default('8080') }}"
+    unit_path: "/etc/systemd/system/{{ service_name }}.service"
 
-    - name: Deploy systemd service unit
+  tasks:
+    - name: Проверяем доступен ли Docker
+      command: docker --version
+      register: docker_check
+      failed_when: docker_check.rc != 0
+      changed_when: false
+
+    - name: Забираем образ
+      command: docker pull {{ docker_image_repo }}:{{ docker_image_tag }}
+      register: pull_result
+      retries: 3
+      delay: 10
+      until: pull_result.rc == 0
+
+    - name: Останавливаем контейнер, чтобы избежать конфилктов
+      command: docker rm -f {{ service_name }}
+      ignore_errors: yes
+
+    - name: Создаем из шаблона systemd сервис
       template:
         src: myservice.service.j2
         dest: "/etc/systemd/system/{{ service_name }}.service"
         owner: root
         group: root
         mode: '0644'
-      register: unit_deployed
+      notify:
+        - daemon-reload
 
-    - name: Reload systemd daemon
-      systemd:
-        daemon_reload: yes
-      when: unit_deployed.changed
-
-    - name: Enable and restart service
+    - name: Ensure systemd service is enabled and started
       systemd:
         name: "{{ service_name }}"
         enabled: yes
         state: restarted
+        daemon_reload: no   # мы вызываем daemon-reload через handler
+
+    - name: Wait for service to be active
+      wait_for:
+        host: 127.0.0.1
+        port: "{{ container_port | int }}"
+        delay: 2
+        timeout: 30
+      register: wait_result
+      failed_when: wait_result is failed and wait_result.elapsed >= timeout
+
+  handlers:
+    - name: daemon-reload
+      command: systemctl daemon-reload
+      listen: "daemon-reload"
