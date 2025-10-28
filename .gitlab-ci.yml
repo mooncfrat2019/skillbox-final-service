@@ -43,10 +43,9 @@ test:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   script:
-    - cd source
-    - chmod +x run-tests.sh
-    - chmod +x ./scripts/test_in_docker.sh
-    - ./run-tests.sh
+    - chmod +x ./source/run-tests.sh
+    - chmod +x ./source/scripts/test_in_docker.sh
+    - ./source/run-tests.sh
   rules:
     - if: $CI_COMMIT_BRANCH
 
