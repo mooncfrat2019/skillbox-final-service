@@ -40,6 +40,8 @@ test:
   image: golang:1.22
   script:
     - cd source
+    - chmod +x run-test.sh
+    - chmod +x /scripts/test_in_docker.sh
     - ./run-tests.sh
   rules:
     - if: $CI_COMMIT_BRANCH
