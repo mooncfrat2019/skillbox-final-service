@@ -36,19 +36,10 @@ build:
 # ------- TEST -------
 test:
   stage: test
-  image: docker:25
-  services:
-    - name: docker:25-dind
-      alias: docker
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - apk add --no-cache bash  # Установить bash
+  image: golang:1.16.6-alpine3.14
   script:
-    - chmod +x ./source/run-tests.sh
     - chmod +x ./source/scripts/test_in_docker.sh
-    - ./source/run-tests.sh
+    - ./source/scripts/test_in_docker.sh
   rules:
     - if: $CI_COMMIT_BRANCH
 
