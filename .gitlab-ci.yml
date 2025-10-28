@@ -46,7 +46,7 @@ test:
     - cd source
     - chmod +x run-tests.sh
     - chmod +x ./scripts/test_in_docker.sh
-    - ./run_tests.sh
+    - ./run-tests.sh
   rules:
     - if: $CI_COMMIT_BRANCH
 
