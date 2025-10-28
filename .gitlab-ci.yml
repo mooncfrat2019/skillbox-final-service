@@ -37,7 +37,6 @@ build:
 # ------- TEST -------
 test:
   stage: test
-  image: golang:1.22
   script:
     - cd source
     - chmod +x run-tests.sh
