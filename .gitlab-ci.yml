@@ -44,7 +44,7 @@ test:
     DOCKER_TLS_CERTDIR: ""
   script:
     - cd source
-    - chmod +x run_tests.sh
+    - chmod +x run-tests.sh
     - chmod +x ./scripts/test_in_docker.sh
     - ./run_tests.sh
   rules:
