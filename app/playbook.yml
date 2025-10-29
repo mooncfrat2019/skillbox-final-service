@@ -6,8 +6,8 @@
   vars:
     docker_image_repo: "{{ docker_image.split(':')[0] }}"
     docker_image_tag: "{{ docker_image.split(':')[-1] }}"
-    service_name: "{{ service_name }}"
-    container_port: "{{ container_port }}"
+    service_name: "{{ service_name_default }}"
+    container_port: "{{ container_port_default }}"
     unit_path: "/etc/systemd/system/{{ service_name }}.service"
 
   tasks:
