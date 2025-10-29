@@ -73,8 +73,9 @@ deploy:
     - apt update && apt install -y ansible curl openssh-client
   script:
     - cd app
-    - ansible-playbook \
-      playbook.yml \
+    - echo "$(pwd)"
+    - ls -la
+    - ansible-playbook playbook.yml \
       -b \
       -u "$DEPLOY_USER" \
       -i "inventory.yml" \
