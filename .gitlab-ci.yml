@@ -74,13 +74,13 @@ deploy:
   script:
     - cd app
     - ansible-playbook \
+      playbook.yml \
       -b \
       -u "$DEPLOY_USER" \
       -i "inventory.yml" \
       -e "docker_image=$IMAGE_NAME" \
       -e "ansible_host_1=$DEPLOY_HOST" \
       -e "ansible_user=$DEPLOY_USER"
-      playbook.yml
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "uat"'
