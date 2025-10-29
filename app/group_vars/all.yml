@@ -1,4 +1,4 @@
-service_name: app_skillbox
+service_name: "app_skillbox"
 docker_image: "zix2045/app"
 docker_image_tag: "latest"
-container_port: 8080
+container_port: "8080"

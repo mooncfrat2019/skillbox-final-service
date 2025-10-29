@@ -6,8 +6,8 @@
   vars:
     docker_image_repo: "{{ docker_image.split(':')[0] }}"
     docker_image_tag: "{{ docker_image.split(':')[-1] }}"
-    service_name: "{{ service_name | default('app_skillbox') }}"
-    container_port: "{{ container_port | default('8080') }}"
+    service_name: "{{ service_name }}"
+    container_port: "{{ container_port }}"
     unit_path: "/etc/systemd/system/{{ service_name }}.service"
 
   tasks:
