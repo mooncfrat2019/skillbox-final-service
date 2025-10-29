@@ -45,16 +45,16 @@ test:
 # ------- DOCKER BUILD & PUSH -------
 docker-build:
   stage: docker
-  image: docker:25
+  image: docker:24.0.5-cli
   services:
-    - name: docker:25-dind
-      alias: docker
+    - docker:24.0.5-dind
   variables:
-    DOCKER_HOST: tcp://docker-25-dind:2375
+    DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
     - apk add --no-cache curl
-    - until docker version; do sleep 1; done
+    - docker version
+    - docker info
   script:
     - echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" --password-stdin
     - docker build -t "$IMAGE_NAME" -f Dockerfile .
@@ -63,6 +63,8 @@ docker-build:
     - docker push "$REGISTRY_IMAGE:latest"
   rules:
     - if: $CI_COMMIT_BRANCH
+  tags:
+    - docker-in-docker
 # ------- DEPLOY -------
 deploy:
   stage: deploy
