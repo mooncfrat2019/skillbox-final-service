@@ -71,6 +71,10 @@ deploy:
   stage: deploy
   before_script:
     - apt update && apt install -y ansible curl openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - cp $SSH_PRIVATE_KEY ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
   script:
     - cd app
     - echo "$(pwd)"
@@ -82,5 +86,3 @@ deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "uat"'
-  environment:
-    name: test
