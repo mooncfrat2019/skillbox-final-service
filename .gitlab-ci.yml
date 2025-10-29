@@ -57,6 +57,7 @@ docker-build:
     - docker info
   script:
     - echo "$REGISTRY_PASSWORD" | docker login -u "$REGISTRY_USER" --password-stdin
+    - cd source
     - docker build -t "$IMAGE_NAME" -f Dockerfile .
     - docker tag "$IMAGE_NAME" "$REGISTRY_IMAGE:latest"
     - docker push "$IMAGE_NAME"
