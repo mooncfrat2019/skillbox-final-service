@@ -75,13 +75,7 @@ deploy:
     - cd app
     - echo "$(pwd)"
     - ls -la
-    - ansible-playbook playbook.yml \
-      -b \
-      -u "$DEPLOY_USER" \
-      -i "inventory.yml" \
-      -e "docker_image=$IMAGE_NAME" \
-      -e "ansible_host_1=$DEPLOY_HOST" \
-      -e "ansible_user=$DEPLOY_USER"
+    - ansible-playbook playbook.yml --become -i "inventory.yml" -e "docker_image=$IMAGE_NAME" -e "ansible_host_1=$DEPLOY_HOST" -e "ansible_user=$DEPLOY_USER"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "uat"'
