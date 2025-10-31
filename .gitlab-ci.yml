@@ -66,9 +66,12 @@ docker-build:
     - if: $CI_COMMIT_BRANCH
   tags:
     - docker-in-docker
+
 # ------- DEPLOY -------
 deploy:
   stage: deploy
+  environment:
+    name: $CI_COMMIT_REF_NAME
   before_script:
     - apt update && apt install -y ansible curl openssh-client
     - mkdir -p ~/.ssh
@@ -80,9 +83,10 @@ deploy:
     - echo "$(pwd)"
     - ls -la
     - echo "Deploy host $DEPLOY_HOST"
-    - echo "ansible_user=$DEPLOY_USER"
-    - echo "docker_image=$IMAGE_NAME"
+    - echo "Environment $CI_ENVIRONMENT_NAME"
     - ansible-playbook playbook.yml --become -vvv -i "inventory.yml" -e "docker_image=$IMAGE_NAME" -e "ansible_host_1=$DEPLOY_HOST" -e "ansible_user=$DEPLOY_USER" -e "ssh_key=~/.ssh/id_rsa"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "uat"'
+  tags:
+    - docker
