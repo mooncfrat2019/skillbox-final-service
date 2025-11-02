@@ -6,7 +6,8 @@ stages:
   - build
   - test
   - docker
-  - deploy
+  - deploy-test
+  - deploy-prod
 
 variables:
   IMAGE_NAME: "$REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
@@ -67,9 +68,55 @@ docker-build:
   tags:
     - docker-in-docker
 
-# ------- DEPLOY -------
-deploy:
-  stage: deploy
+# ------- DEPLOY UAT (из ветки uat) -------
+deploy_uat:
+  stage: deploy-test
+  environment:
+    name: $CI_COMMIT_REF_NAME
+  before_script:
+    - apt update && apt install -y ansible curl openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+  script:
+    - cd app
+    - echo "$(pwd)"
+    - ls -la
+    - echo "Deploy host $DEPLOY_HOST"
+    - echo "Environment $CI_ENVIRONMENT_NAME"
+    - ansible-playbook playbook.yml --become -vvv -i "inventory.yml" -e "docker_image=$IMAGE_NAME" -e "ansible_host_1=$DEPLOY_HOST" -e "ansible_user=$DEPLOY_USER" -e "ssh_key=~/.ssh/id_rsa"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "uat"'
+  tags:
+    - docker
+
+# ------- DEPLOY TO UAT (из ветки main) -------
+deploy_to_uat_from_main:
+  stage: deploy-test
+  environment:
+    name: uat
+  before_script:
+    - apt update && apt install -y ansible curl openssh-client
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+  script:
+    - cd app
+    - echo "$(pwd)"
+    - ls -la
+    - echo "Deploy host $DEPLOY_HOST"
+    - echo "Environment $CI_ENVIRONMENT_NAME"
+    - ansible-playbook playbook.yml --become -vvv -i "inventory.yml" -e "docker_image=$IMAGE_NAME" -e "ansible_host_1=$DEPLOY_HOST" -e "ansible_user=$DEPLOY_USER" -e "ssh_key=~/.ssh/id_rsa"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  tags:
+    - docker
+
+# ------- DEPLOY TO PROD (из ветки main, только после успешного деплоя в uat) -------
+deploy_to_prod:
+  stage: deploy-prod
   environment:
     name: $CI_COMMIT_REF_NAME
   before_script:
@@ -87,6 +134,6 @@ deploy:
     - ansible-playbook playbook.yml --become -vvv -i "inventory.yml" -e "docker_image=$IMAGE_NAME" -e "ansible_host_1=$DEPLOY_HOST" -e "ansible_user=$DEPLOY_USER" -e "ssh_key=~/.ssh/id_rsa"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "uat"'
+  needs: ["deploy_to_uat_from_main"]
   tags:
     - docker
